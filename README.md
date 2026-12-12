@@ -35,6 +35,7 @@ Tiny Piano app react to the keys. That proves USB works before flashing this fir
 3. **Wait mode:** load a MIDI file from microSD, light the next note(s), advance on the correct key.
 4. **Screen:** song list, piano roll, tempo, loop a section, left/right hand, score.
 5. **Extras:** upload songs over Wi-Fi (separate ESP32-C6, so it can run alongside USB host).
+6. **Home dashboard:** when not practising, the Tab5 shows homepi's dashboard natively (see below).
 
 ## UI (planned)
 
@@ -49,14 +50,37 @@ Tiny Piano app react to the keys. That proves USB works before flashing this fir
 
 **Practice:** notes fall onto a 61-key keyboard that matches the EZ-310 (C2-C7). Right hand blue
 (channel 1), left hand orange (channel 2). The keys lit on screen are the keys lit on the EZ-310. In Wait
-mode the song stops until both lit keys are played. Top bar: hands, Wait, tempo, A-B loop; bottom: progress
+mode the song stops until both lit keys are played. Top bar: hands, Wait, tempo, A-B loop, sheet music on/off; bottom: progress
 with the loop region and the score.
 
 ![Practice mockup](docs/ui/practice.png)
 
+**Sheet music (♫ Notes, on/off in the top bar):** like Flowkey, a grand staff above the falling notes,
+drawn from the same MIDI: right hand (channel 1) on the treble staff, left hand (channel 2) on the bass staff
+(for user MIDI files without that split, notes from C4 up go to treble). It scrolls left past a fixed playhead in
+step with the roll; played notes dim, the notes being waited for take the hand colours. Turning it off gives the
+roll the full height again; the choice is remembered per song. Note lengths come from the MIDI ticks quantised to
+1/16 at the file's tempo and time signature, so songs transcribed from YouTube (not quantised) can look rougher
+on the staff than in the roll.
+
+![Practice with sheet music mockup](docs/ui/practice-notes.png)
+
 **Results:** correct notes, wrong keys, time, mistakes per bar, and a button that loops the worst bars.
 
 ![Results mockup](docs/ui/results.png)
+
+**Home dashboard (homepi):** the start screen when no song is playing. The Tab5 can't run a web browser,
+so instead of showing Homepage (`http://homepi.local`) it draws its own LVGL screen from the same data:
+the small, already formatted JSON files the Pi writes for Homepage, served at
+`http://homepi.local/status/{status,finance,lotto,receipts,devices}.json`, CPU and memory from Glances
+(`:61208/api/4`), and the newest song from `:8095/songs.json`. No Pi changes are needed; logins for Home
+Assistant and AdGuard stay on the Pi. "♪ Piano" or plugging in the EZ-310 opens the song list. Fetching pauses
+during practice, the balance stays hidden until tapped, and the screen dims after a few idle minutes on battery.
+A second page (swipe) can carry the Monitoring, devices and apps tiles.
+
+This dashboard now has firmware of its own in [bozek-lu/tab5](https://github.com/bozek-lu/tab5).
+
+![Home dashboard mockup](docs/ui/home.png)
 
 ### Emulating the Tab5
 

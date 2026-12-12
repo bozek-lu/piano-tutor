@@ -7,7 +7,7 @@
   Design mockups of the planned Tab5 tutor UI (1280x720, the Tab5 screen size).
   Not firmware: the real UI will be LVGL. Render one screen with:
     msedge --headless --window-size=1280,720 --screenshot=out.png "file:///.../mockups.html#practice"
-  Screens: #songs, #practice, #results
+  Screens: #songs, #practice, #practice-notes (sheet music on), #results, #home (homepi dashboard)
 -->
 <style>
   :root {
@@ -68,6 +68,7 @@
   .prog .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 26%; background: var(--accent); border-radius: 5px; }
   .prog .loop { position: absolute; left: 18%; width: 22%; top: -6px; bottom: -6px; border: 2px solid var(--left);
     border-radius: 8px; }
+  .staff { position: absolute; left: 0; top: 64px; width: 1280px; height: 220px; border-bottom: 1px solid var(--line); }
   .wait { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); padding: 10px 20px;
     border-radius: 22px; background: rgba(15,18,24,.85); border: 1px solid var(--line); font-size: 18px; }
 
@@ -83,6 +84,47 @@
   .bars div { flex: 1; background: var(--panel2); border-radius: 6px 6px 0 0; }
   .bars div.hot { background: var(--bad); }
   .note { position: absolute; right: 16px; bottom: 12px; font-size: 12px; color: var(--muted); }
+
+  /* Home dashboard (homepi) */
+  .home { display: grid; grid-template-columns: 420px 1fr 1fr; grid-template-rows: 1fr 1fr 52px;
+    gap: 16px; padding: 18px 20px; height: 656px; }
+  .home .card { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .home .hd { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .08em; }
+  .home .hd .spacer + span { text-transform: none; letter-spacing: 0; font-size: 13px; }
+  .clock { grid-row: span 2; }
+  .clock .time { font-size: 150px; font-weight: 300; line-height: .95; letter-spacing: -2px; }
+  .clock .date { font-size: 22px; color: var(--muted); }
+  .wx { margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; display: grid;
+    grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .wx .now { grid-column: span 2; display: flex; align-items: center; gap: 16px; }
+  .wx .now .ic { font-size: 56px; line-height: 1; }
+  .wx .now b { font-size: 34px; font-weight: 600; display: block; }
+  .kv { font-size: 15px; } .kv b { display: block; font-size: 19px; font-weight: 600; margin-top: 2px; }
+  .meter { display: grid; grid-template-columns: 96px 1fr 70px; align-items: center; gap: 12px; font-size: 16px; }
+  .meter .track { height: 10px; border-radius: 5px; background: var(--panel2); overflow: hidden; }
+  .meter .track i { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+  .meter b { text-align: right; font-weight: 600; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+  .mini { background: var(--panel2); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+  .mini b { display: block; font-size: 18px; color: var(--text); font-weight: 600; }
+  .ring { width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--panel2) 0); }
+  .ring span { width: 80px; height: 80px; border-radius: 50%; background: var(--panel); display: flex;
+    align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+  .rings { display: flex; gap: 22px; align-items: center; }
+  .rings .kv { font-size: 14px; }
+  .money { font-size: 44px; font-weight: 700; line-height: 1; }
+  .hidden { letter-spacing: 3px; color: var(--muted); }
+  .newsong { display: flex; align-items: center; gap: 14px; background: var(--panel2); border-radius: 12px; padding: 12px 14px; }
+  .newsong .ico { width: 48px; height: 48px; border-radius: 10px; background: #142130; color: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .strip { grid-column: span 3; display: flex; gap: 12px; align-items: center; }
+  .strip .pill { height: 44px; font-size: 15px; }
+  .pages { display: flex; gap: 8px; margin-left: auto; }
+  .pages i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .pages i.on { background: var(--text); }
+  .dot.warn { background: #ffd34c; }
 </style>
 </head>
 <body>
@@ -145,11 +187,41 @@
     <span class="pill on">Wait</span>
     <span class="pill">− 80 % +</span>
     <span class="pill on">A–B loop</span>
+    <span class="pill">♫ Notes</span>
     <span class="pill">⏸</span>
   </div>
   <svg class="roll" id="roll" viewBox="0 0 1280 456"></svg>
   <div class="wait">Waiting for <b class="r">G4</b> + <b class="l">G2</b></div>
   <svg class="kbd" id="kbd" viewBox="0 0 1280 150"></svg>
+  <div class="foot">
+    <span class="muted">0:18</span>
+    <div class="prog"><div class="loop"></div><div class="fill"></div></div>
+    <span class="muted">1:10</span>
+    <span>Correct <b style="color:var(--ok)">94 %</b></span>
+  </div>
+  <div class="note" style="bottom:212px">Design mockup, not firmware</div>
+</section>
+
+<!-- ============ 2b. Practice with sheet music ("♫ Notes" on) ============
+  The staff is drawn from the same MIDI notes as the falling notes: right hand (channel 1) on the treble
+  staff, left hand (channel 2) on the bass staff. It scrolls left past a fixed playhead in step with the roll. -->
+<section class="screen" id="practice-notes">
+  <div class="bar">
+    <span class="pill">‹</span>
+    <span class="title">Ode to Joy</span>
+    <span class="muted">Bar 2 / 8</span>
+    <span class="spacer"></span>
+    <span class="seg"><span>L</span><span>R</span><span class="on">Both</span></span>
+    <span class="pill on">Wait</span>
+    <span class="pill">− 80 % +</span>
+    <span class="pill on">A–B loop</span>
+    <span class="pill on">♫ Notes</span>
+    <span class="pill">⏸</span>
+  </div>
+  <svg class="staff" id="staff" viewBox="0 0 1280 220"></svg>
+  <svg class="roll" id="roll2" viewBox="0 0 1280 236" style="top:284px;height:236px"></svg>
+  <div class="wait" style="top:300px">Waiting for <b class="r">G4</b> + <b class="l">G2</b></div>
+  <svg class="kbd" id="kbd2" viewBox="0 0 1280 150"></svg>
   <div class="foot">
     <span class="muted">0:18</span>
     <div class="prog"><div class="loop"></div><div class="fill"></div></div>
@@ -193,6 +265,90 @@
   <div class="note">Design mockup, not firmware</div>
 </section>
 
+<!-- ============ 4. Home dashboard (homepi) ============
+  Every value comes from the JSON files the Pi already writes for Homepage, served at
+  http://homepi.local/status/<file> (status.json, finance.json, lotto.json, receipts.json, devices.json),
+  CPU/RAM live from Glances (:61208/api/4) and songs from :8095/songs.json. Invented sample values below: keep them invented, real weather and sun
+  times give away where the house is. -->
+<section class="screen" id="home">
+  <div class="bar">
+    <span class="title">homepi</span>
+    <span class="pill"><span class="dot"></span>13/13 running</span>
+    <span class="muted" style="font-size:14px">updated 20:46</span>
+    <span class="spacer"></span>
+    <span class="pill"><span class="dot"></span>Wi-Fi</span>
+    <span class="pill">🔋 82 %</span>
+    <span class="pill"><span class="dot warn"></span>EZ-310 not connected</span>
+    <span class="btn primary" style="height:44px;font-size:17px;padding:0 22px">♪ Piano</span>
+  </div>
+  <div class="home">
+    <div class="card clock">
+      <div class="time">20:47</div>
+      <div class="date">Monday, 23 November</div>
+      <div class="wx">
+        <div class="now"><span class="ic">🌨</span><div><b>1–4 °C</b><span class="muted">snow · 14:00: 3°</span></div></div>
+        <div class="kv muted">Rain<b style="color:var(--text)">60 % · 1.5 mm</b></div>
+        <div class="kv muted">Most likely<b style="color:var(--text)">17:00–20:00</b></div>
+        <div class="kv muted">Wind<b style="color:var(--text)">15 km/h, gusts 30</b></div>
+        <div class="kv muted">Sun<b style="color:var(--text)">07:00 – 16:00</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">Raspberry Pi<span class="spacer"></span><span>up 1 day, 8 h</span></div>
+      <div class="meter"><span class="muted">CPU</span><span class="track"><i style="width:18%"></i></span><b>18 %</b></div>
+      <div class="meter"><span class="muted">Memory</span><span class="track"><i style="width:61%"></i></span><b>61 %</b></div>
+      <div class="meter"><span class="muted">Temp</span><span class="track"><i style="width:45%;background:var(--ok)"></i></span><b>47 °C</b></div>
+      <div class="row2">
+        <div class="mini">Free space<b>1500 GB</b></div>
+        <div class="mini">Power<b style="color:var(--ok)">OK</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">Claude Pro<span class="spacer"></span><span>10 % in reserve</span></div>
+      <div class="rings">
+        <div class="ring" style="--p:94;--c:var(--accent)"><span>94%</span></div>
+        <div class="kv muted">Session left<b style="color:var(--text)">resets 04:49</b></div>
+      </div>
+      <div class="rings">
+        <div class="ring" style="--p:91;--c:var(--ok)"><span>91%</span></div>
+        <div class="kv muted">Weekly left<b style="color:var(--text)">resets Sat 15:59</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">Budget · November<span class="spacer"></span><span>23.11, 00:15</span></div>
+      <div class="muted" style="font-size:14px">Spent this month</div>
+      <div class="money">2 480 zł</div>
+      <div class="muted" style="font-size:15px">Groceries 820 zł · Shopping 610 zł · Fuel 340 zł</div>
+      <div class="row2">
+        <div class="mini">Last month<b>6 900 zł</b></div>
+        <div class="mini">Balance · tap to show<b class="hidden">• • • • •</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">Piano<span class="spacer"></span><span>12 songs · 1 in queue</span></div>
+      <div class="newsong"><div class="ico">♪</div>
+        <div style="flex:1"><div style="font-size:18px;font-weight:600">Canon in D (easy)</div>
+          <div class="muted" style="font-size:14px">new today · 2:30 · from YouTube</div></div>
+        <span class="tag">new</span></div>
+      <div class="muted" style="font-size:15px">Last practised: Ode to Joy, yesterday · best 88 %</div>
+      <div class="btn primary" style="margin-top:auto;height:50px;font-size:18px">▶ Practise new song</div>
+    </div>
+
+    <div class="strip">
+      <span class="pill">✈ Pandora · 1 today · 4 sent</span>
+      <span class="pill">🍀 Lotto Tue 22:00 · 20 mln zł</span>
+      <span class="pill">🧾 Receipts · none waiting</span>
+      <span class="pill">🖧 8 devices online</span>
+      <span class="pages"><i class="on"></i><i></i></span>
+    </div>
+  </div>
+  <div class="note" style="bottom:4px">Design mockup, not firmware · swipe left for System page</div>
+</section>
+
 <script>
   // 61 keys like the EZ-310: MIDI 36 (C2) .. 96 (C7)
   const LO = 36, HI = 96, W = 1280;
@@ -211,35 +367,105 @@
   rh.forEach((n, i) => { notes.push({ n, t, d: rd[i], h: 'r' }); t += rd[i]; });
   [48,43,48,43,48,43,48,43].forEach((n, i) => notes.push({ n, t: i * 4, d: 3.8, h: 'l' }));
 
-  const now = 4, ppb = 92, hitY = 450;
-  const roll = document.getElementById('roll');
-  let s = '';
-  for (let n = LO; n <= HI; n++) if (n % 12 === 0)
-    s += `<line x1="${keyX(n)}" y1="0" x2="${keyX(n)}" y2="456" stroke="${css('--line')}" />`;
-  for (let b = 0; b < 6; b++) { const y = hitY - b * 4 * ppb;
-    s += `<line x1="0" y1="${y}" x2="1280" y2="${y}" stroke="${css('--line')}" stroke-dasharray="4 6" />`; }
-  notes.forEach(o => {
-    const yb = hitY - (o.t - now) * ppb, h = o.d * ppb - 4;
-    if (yb < 0 || yb - h > 456 || o.t + o.d <= now) return;
-    const c = o.h === 'r' ? R : L, next = o.t === now || (o.h === 'l' && o.t === 4);
-    const x = keyX(o.n) + 2, w = keyW(o.n) - 4;
-    s += `<rect x="${x}" y="${yb - h}" width="${w}" height="${h}" rx="6" fill="${c}" opacity="${next ? 1 : .55}"
-      ${next ? 'stroke="#fff" stroke-width="2"' : ''}/>`;
-  });
-  s += `<rect x="0" y="${hitY}" width="1280" height="6" fill="${css('--accent')}" opacity=".7"/>`;
-  roll.innerHTML = s;
+  const now = 4; // current beat: G4 (right) + G2 (left) are due
+
+  // Falling notes onto the hit line at the bottom of the roll
+  function drawRoll(svg, H, ppb) {
+    const hitY = H - 6;
+    let s = '';
+    for (let n = LO; n <= HI; n++) if (n % 12 === 0)
+      s += `<line x1="${keyX(n)}" y1="0" x2="${keyX(n)}" y2="${H}" stroke="${css('--line')}" />`;
+    for (let b = 0; b < 6; b++) { const y = hitY - b * 4 * ppb;
+      s += `<line x1="0" y1="${y}" x2="1280" y2="${y}" stroke="${css('--line')}" stroke-dasharray="4 6" />`; }
+    notes.forEach(o => {
+      const yb = hitY - (o.t - now) * ppb, h = o.d * ppb - 4;
+      if (yb < 0 || yb - h > H || o.t + o.d <= now) return;
+      const c = o.h === 'r' ? R : L, next = o.t === now;
+      const x = keyX(o.n) + 2, w = keyW(o.n) - 4;
+      s += `<rect x="${x}" y="${yb - h}" width="${w}" height="${h}" rx="6" fill="${c}" opacity="${next ? 1 : .55}"
+        ${next ? 'stroke="#fff" stroke-width="2"' : ''}/>`;
+    });
+    s += `<rect x="0" y="${hitY}" width="1280" height="6" fill="${css('--accent')}" opacity=".7"/>`;
+    svg.innerHTML = s;
+  }
 
   // Keyboard: lit keys mirror the EZ-310 lights
-  const lit = { 67: R, 43: L }, kbd = document.getElementById('kbd');
-  let k = '';
-  whites.forEach((n, i) => {
-    k += `<rect x="${i * ww + 1}" y="0" width="${ww - 2}" height="148" rx="4" fill="${lit[n] || '#f4f6fa'}"/>`;
-    if (n % 12 === 0) k += `<text x="${i * ww + ww / 2}" y="138" font-size="11" text-anchor="middle"
-      fill="${lit[n] ? '#06121b' : '#7a8396'}">C${Math.floor(n / 12) - 1}</text>`;
-  });
-  for (let n = LO; n <= HI; n++) if (isBlack(n))
-    k += `<rect x="${keyX(n)}" y="0" width="${bw}" height="92" rx="3" fill="${lit[n] || '#1a1d24'}"/>`;
-  kbd.innerHTML = k;
+  function drawKbd(svg) {
+    const lit = { 67: R, 43: L };
+    let k = '';
+    whites.forEach((n, i) => {
+      k += `<rect x="${i * ww + 1}" y="0" width="${ww - 2}" height="148" rx="4" fill="${lit[n] || '#f4f6fa'}"/>`;
+      if (n % 12 === 0) k += `<text x="${i * ww + ww / 2}" y="138" font-size="11" text-anchor="middle"
+        fill="${lit[n] ? '#06121b' : '#7a8396'}">C${Math.floor(n / 12) - 1}</text>`;
+    });
+    for (let n = LO; n <= HI; n++) if (isBlack(n))
+      k += `<rect x="${keyX(n)}" y="0" width="${bw}" height="92" rx="3" fill="${lit[n] || '#1a1d24'}"/>`;
+    svg.innerHTML = k;
+  }
+
+  // Sheet music: grand staff scrolling left past a fixed playhead. Right hand -> treble, left -> bass.
+  // Durations come from the MIDI ticks (quantised to 1/16 in the firmware); here they are in beats.
+  const DIA = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];           // diatonic step within the octave
+  const dia = n => Math.floor(n / 12) * 7 + DIA[n % 12];
+  function drawStaff(svg) {
+    const gap = 11, px = 72, head = 300, clefW = 118;
+    // bottom line, its pitch, and the middle-line pitch (stem direction) per staff
+    const staves = { r: { bottom: 92, ref: 64, mid: 71 }, l: { bottom: 182, ref: 43, mid: 50 } };
+    const top = staves.r.bottom - 4 * gap, bottom = staves.l.bottom;
+    const lineC = '#566074', ink = '#dfe4ec', done = '#59627a';
+    const yOf = (st, step) => st.bottom - step * gap / 2;
+    let s = `<rect width="1280" height="220" fill="${css('--panel')}"/>`;
+    for (const st of Object.values(staves)) for (let i = 0; i < 5; i++)
+      s += `<line x1="16" y1="${st.bottom - i * gap}" x2="1280" y2="${st.bottom - i * gap}" stroke="${lineC}" stroke-width="1.3"/>`;
+    // bar lines and numbers
+    for (let b = 0; b <= 32; b += 4) {
+      const x = head + (b - now) * px - 22;
+      if (x < clefW || x > 1280) continue;
+      s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${lineC}" stroke-width="1.5"/>`;
+      s += `<text x="${x + 4}" y="${top - 10}" font-size="12" fill="${css('--muted')}">${b / 4 + 1}</text>`;
+    }
+    // playhead
+    s += `<rect x="${head - 20}" y="${top - 26}" width="40" height="${bottom - top + 44}" rx="8" fill="${css('--accent')}" opacity=".10"/>`;
+    s += `<rect x="${head - 1.5}" y="${top - 26}" width="3" height="${bottom - top + 44}" fill="${css('--accent')}" opacity=".85"/>`;
+    notes.forEach(o => {
+      const x = head + (o.t - now) * px;
+      if (x < clefW + 14 || x > 1268) return;
+      const st = staves[o.h], step = dia(o.n) - dia(st.ref), y = yOf(st, step);
+      const c = o.t === now ? (o.h === 'r' ? R : L) : o.t < now ? done : ink;
+      for (let k = -2; k >= step; k -= 2) s += `<line x1="${x - 11}" y1="${yOf(st, k)}" x2="${x + 11}" y2="${yOf(st, k)}" stroke="${lineC}" stroke-width="1.3"/>`;
+      for (let k = 10; k <= step; k += 2) s += `<line x1="${x - 11}" y1="${yOf(st, k)}" x2="${x + 11}" y2="${yOf(st, k)}" stroke="${lineC}" stroke-width="1.3"/>`;
+      const whole = o.d >= 3.5, hollow = o.d >= 2, dotted = o.d === 1.5 || (o.d >= 2.5 && o.d < 3.5);
+      if (o.t === now) s += `<circle cx="${x}" cy="${y}" r="13" fill="${c}" opacity=".22"/>`;
+      s += `<ellipse cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-20 ${x} ${y})" ` +
+        (hollow ? `fill="${css('--panel')}" stroke="${c}" stroke-width="2.2"` : `fill="${c}"`) + '/>';
+      if (!whole) {
+        const up = o.n < st.mid, sx = up ? x + 6.2 : x - 6.2, ey = up ? y - 34 : y + 34;
+        s += `<line x1="${sx}" y1="${y + (up ? -1 : 1)}" x2="${sx}" y2="${ey}" stroke="${c}" stroke-width="1.8"/>`;
+        if (o.d === .5) s += up
+          ? `<path d="M${sx} ${ey} c 1 7 11 9 9 21" fill="none" stroke="${c}" stroke-width="2.4"/>`
+          : `<path d="M${sx} ${ey} c 1 -7 11 -9 9 -21" fill="none" stroke="${c}" stroke-width="2.4"/>`;
+      }
+      if (dotted) s += `<circle cx="${x + 13}" cy="${step % 2 === 0 ? y - gap / 2 : y}" r="2.2" fill="${c}"/>`;
+    });
+    // fixed clef area (covers notes that scrolled past)
+    s += `<rect width="${clefW}" height="220" fill="${css('--panel')}"/>`;
+    for (const st of Object.values(staves)) for (let i = 0; i < 5; i++)
+      s += `<line x1="16" y1="${st.bottom - i * gap}" x2="${clefW}" y2="${st.bottom - i * gap}" stroke="${lineC}" stroke-width="1.3"/>`;
+    s += `<line x1="16" y1="${top}" x2="16" y2="${bottom}" stroke="${lineC}" stroke-width="2"/>`;
+    s += `<text x="22" y="${staves.r.bottom + 10}" font-size="66" font-family="Segoe UI Symbol" fill="${ink}">𝄞</text>`;
+    s += `<text x="24" y="${staves.l.bottom - 9}" font-size="44" font-family="Segoe UI Symbol" fill="${ink}">𝄢</text>`;
+    for (const st of Object.values(staves)) {
+      s += `<text x="86" y="${st.bottom - 2 * gap - 2}" font-size="22" font-weight="700" text-anchor="middle" fill="${ink}">4</text>`;
+      s += `<text x="86" y="${st.bottom + 1}" font-size="22" font-weight="700" text-anchor="middle" fill="${ink}">4</text>`;
+    }
+    svg.innerHTML = s;
+  }
+
+  drawRoll(document.getElementById('roll'), 456, 92);
+  drawKbd(document.getElementById('kbd'));
+  drawStaff(document.getElementById('staff'));
+  drawRoll(document.getElementById('roll2'), 236, 70);
+  drawKbd(document.getElementById('kbd2'));
 
   // Results: mistakes per bar
   const m = [0,1,0,0,2,0,1,0,0,1,0,1,4,5,3,4,0,1,0,0,1,0,2,1];
